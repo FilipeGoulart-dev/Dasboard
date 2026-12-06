@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white'>D</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================== Barra superior ======================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">📊</span>
+      <div class="brand-text">
+        <h1>Dashboard</h1>
+        <span class="brand-sub">clima · relógio · tarefas</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="sync-status" id="syncStatus" title="Sincronização entre dispositivos">
+        <span class="sync-dot"></span>
+        <span class="sync-label">ao vivo</span>
+      </div>
+      <button class="btn ghost" id="networkBtn" type="button">📱 Acesso na rede</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ======================== Localização do clima ======================== -->
+    <div class="weather-bar card">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          id="citySearch"
+          type="search"
+          placeholder="Buscar cidade… (ex.: Belo Horizonte)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+      <button class="btn ghost" id="geoBtn" type="button">📍 Minha localização</button>
+      <div class="location-label" id="locationLabel">
+        <span class="loc-pin">📍</span>
+        <span id="locationName">carregando…</span>
+      </div>
+      <div class="wx-updated" id="wxUpdated"></div>
+    </div>
+
+    <!-- ======================== Relógio + Clima atual ======================== -->
+    <section class="row primary-row">
+      <!-- Relógio flip -->
+      <article class="card clock-card">
+        <div class="card-head">
+          <span class="card-title">🕐 Relógio</span>
+          <span class="card-badge" id="clockTz"></span>
+        </div>
+        <div class="flip-clock" id="flipClock">
+          <div class="flip-group" id="gH"></div>
+          <div class="flip-sep">:</div>
+          <div class="flip-group" id="gM"></div>
+          <div class="flip-sep">:</div>
+          <div class="flip-group seconds" id="gS"></div>
+        </div>
+        <div class="clock-date" id="clockDate">&nbsp;</div>
+      </article>
+
+      <!-- Clima agora -->
+      <article class="card weather-now" id="weatherNow">
+        <div class="card-head">
+          <span class="card-title">🌤️ Agora</span>
+          <button class="icon-btn" id="refreshWeather" type="button" title="Atualizar clima">⟳</button>
+        </div>
+        <div class="weather-now-body" id="weatherNowBody">
+          <div class="skeleton"><span class="spin">⏳</span> Carregando clima…</div>
+        </div>
+      </article>
+
+      <!-- Detalhes do clima -->
+      <article class="card weather-details">
+        <div class="card-head">
+          <span class="card-title">🧾 Detalhes</span>
+        </div>
+        <div class="details-grid" id="weatherDetails">
+          <div class="skeleton">…</div>
+        </div>
+        <div class="sun-line" id="sunLine" hidden>
+          <span id="sunriseTxt">🌅 --:--</span>
+          <div class="sun-track"><div class="sun-progress" id="sunProgress"></div><span class="sun-dot" id="sunDot">☀️</span></div>
+          <span id="sunsetTxt">🌇 --:--</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================== Previsão ======================== -->
+    <section class="row forecast-row">
+      <article class="card hourly-card">
+        <div class="card-head">
+          <span class="card-title">🕐 Próximas horas</span>
+          <span class="card-badge">24 h</span>
+        </div>
+        <div class="hourly-strip" id="hourlyStrip">
+          <div class="skeleton">…</div>
+        </div>
+      </article>
+
+      <article class="card daily-card">
+        <div class="card-head">
+          <span class="card-title">📅 Próximos dias</span>
+          <span class="card-badge">7 dias</span>
+        </div>
+        <div class="daily-list" id="dailyList">
+          <div class="skeleton">…</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================== Kanban ======================== -->
+    <section class="card kanban-section">
+      <div class="kanban-head">
+        <h2>📋 Tarefas <span class="task-total" id="taskTotal">0</span></h2>
+        <div class="kanban-tools">
+          <input id="taskSearch" type="search" placeholder="Filtrar tarefas…" autocomplete="off" />
+          <button class="btn primary" id="newTaskBtn" type="button">＋ Nova tarefa</button>
+        </div>
+      </div>
+
+      <div class="kanban" id="kanban">
+        <div class="kanban-col" data-col="todo">
+          <div class="col-head">
+            <span class="col-dot dot-todo"></span>
+            <h3>A Fazer</h3>
+            <span class="col-count" data-count="todo">0</span>
+          </div>
+          <div class="col-body" data-drop="todo"></div>
+          <button class="add-hint" data-add="todo" type="button">＋ adicionar</button>
+        </div>
+
+        <div class="kanban-col" data-col="doing">
+          <div class="col-head">
+            <span class="col-dot dot-doing"></span>
+            <h3>Em Andamento</h3>
+            <span class="col-count" data-count="doing">0</span>
+          </div>
+          <div class="col-body" data-drop="doing"></div>
+          <button class="add-hint" data-add="doing" type="button">＋ adicionar</button>
+        </div>
+
+        <div class="kanban-col" data-col="done">
+          <div class="col-head">
+            <span class="col-dot dot-done"></span>
+            <h3>Concluído</h3>
+            <span class="col-count" data-count="done">0</span>
+          </div>
+          <div class="col-body" data-drop="done"></div>
+          <button class="add-hint" data-add="done" type="button">＋ adicionar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Dados de tempo por <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    · Tarefas sincronizadas em tempo real entre dispositivos da rede
+  </footer>
+
+  <!-- ======================== Modal de tarefa ======================== -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Nova tarefa</h3>
+        <button class="icon-btn" id="closeTaskModal" type="button" title="Fechar">✕</button>
+      </div>
+
+      <label class="field">
+        <span>Título *</span>
+        <input id="fTitle" type="text" maxlength="120" placeholder="O que precisa ser feito?" />
+      </label>
+
+      <label class="field">
+        <span>Descrição</span>
+        <textarea id="fDesc" rows="3" maxlength="2000" placeholder="Detalhes (opcional)"></textarea>
+      </label>
+
+      <div class="form-row">
+        <label class="field">
+          <span>Prioridade</span>
+          <select id="fPriority">
+            <option value="low">Baixa</option>
+            <option value="medium" selected>Média</option>
+            <option value="high">Alta</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Vence em</span>
+          <input id="fDue" type="date" />
+        </label>
+        <label class="field">
+          <span>Coluna</span>
+          <select id="fStatus">
+            <option value="todo">A Fazer</option>
+            <option value="doing">Em Andamento</option>
+            <option value="done">Concluído</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn danger" id="deleteTaskBtn" type="button" hidden>🗑 Excluir</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="cancelTaskBtn" type="button">Cancelar</button>
+        <button class="btn primary" id="saveTaskBtn" type="button">Salvar</button>
+      </div>
+      <p class="form-error" id="formError" hidden></p>
+    </div>
+  </div>
+
+  <!-- ======================== Modal de acesso na rede ======================== -->
+  <div class="modal-backdrop" id="networkModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="netTitle">
+      <div class="modal-head">
+        <h3 id="netTitle">📱 Acesso na rede local</h3>
+        <button class="icon-btn" id="closeNetworkModal" type="button" title="Fechar">✕</button>
+      </div>
+      <p class="modal-lead">
+        Aponte a câmera do celular para o QR code <strong>estando na mesma rede Wi-Fi</strong>
+        e abra o dashboard para adicionar ou mover tarefas de lá.
+      </p>
+      <div class="net-list" id="netList">
+        <div class="skeleton">Carregando endereços…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
