@@ -56,11 +56,14 @@ const FlipClock = (() => {
     const old = el.dataset.value;
     if (old === value) return;
 
-    // Primeira pintura: sem animação.
+    // Primeira pintura: sem animação — sincroniza TODAS as metades
+    // (inclusive as móveis, senão o flip-top fica cobrindo com o "0" do template).
     if (old === '') {
       el.dataset.value = value;
       $('.top span', el).textContent = value;
       $('.bottom span', el).textContent = value;
+      $('.flip-top span', el).textContent = value;
+      $('.flip-bottom span', el).textContent = value;
       return;
     }
 

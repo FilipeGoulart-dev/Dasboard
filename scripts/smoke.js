@@ -119,7 +119,30 @@ function assert(cond, label) {
   }
 }
 
-setTimeout(() => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Espera a animação de flip dos dígitos HH:MM terminar (evita corrida
+ *  com a virada do minuto, quando estáticos e móveis ficam defasados). */
+async function settledHm(document, timeoutMs = 4000) {
+  const start = Date.now();
+  for (;;) {
+    const hm = [...document.querySelectorAll('#flipClock .digit')].slice(0, 4);
+    const ok =
+      hm.length === 4 &&
+      hm.every(
+        (d) =>
+          d.querySelector('.top span').textContent === d.dataset.value &&
+          d.querySelector('.bottom span').textContent === d.dataset.value &&
+          d.querySelector('.flip-top span').textContent === d.dataset.value
+      );
+    if (ok) return true;
+    if (Date.now() - start > timeoutMs) return false;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+}
+
+async function main() {
+  await sleep(700);
   const { document } = dom.window;
 
   console.log('Relógio flip:');
@@ -127,6 +150,15 @@ setTimeout(() => {
   assert(digits.length === 6, '6 dígitos criados (HH MM SS)');
   assert(digits.every((d) => /^\d$/.test(d.dataset.value)), 'todos os dígitos com valor numérico');
   assert(digits.slice(0, 4).every((d) => Number(d.dataset.value) >= 0), 'HH MM numéricos');
+  // Metade de cima é atualizada de imediato em qualquer estado → vale para todos.
+  assert(
+    digits.every((d) => d.querySelector('.top span').textContent === d.dataset.value),
+    'metade estática de cima sincronizada'
+  );
+  assert(
+    await settledHm(document),
+    'HH:MM totalmente sincronizado após animação (sem "0" fantasma)'
+  );
   assert(document.querySelector('#clockDate').textContent.length > 10, 'data por extenso presente');
   assert(document.querySelector('#clockTz').textContent.length > 0, 'fuso horário presente');
 
@@ -148,19 +180,23 @@ setTimeout(() => {
 
   console.log('Painel de rede:');
   document.querySelector('#networkBtn').click();
+  await sleep(300);
 
-  setTimeout(() => {
-    const net = document.querySelector('#netList').innerHTML;
-    assert(net.includes('Este dispositivo está usando'), 'painel de rede lista a URL atual');
-    assert(net.includes('data:image/png'), 'QR code da URL atual gerado');
+  const net = document.querySelector('#netList').innerHTML;
+  assert(net.includes('Este dispositivo está usando'), 'painel de rede lista a URL atual');
+  assert(net.includes('data:image/png'), 'QR code da URL atual gerado');
 
-    console.log('');
-    if (errors.length) {
-      console.error('❌ Erros encontrados:');
-      for (const e of errors) console.error('  - ' + e);
-      process.exit(1);
-    }
-    console.log('✅ Teste de fumaça passou — página renderiza sem erros.');
-    process.exit(0);
-  }, 300);
-}, 700);
+  console.log('');
+  if (errors.length) {
+    console.error('❌ Erros encontrados:');
+    for (const e of errors) console.error('  - ' + e);
+    process.exit(1);
+  }
+  console.log('✅ Teste de fumaça passou — página renderiza sem erros.');
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error('❌ Erro no teste:', err);
+  process.exit(1);
+});
