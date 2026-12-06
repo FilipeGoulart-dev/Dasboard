@@ -1,4 +1,24 @@
 /* ================================================================== */
+/*  Fontes auto-hospedadas (sem dependência externa — funciona no      */
+/*  preview e offline; Google Fonts pode ser bloqueado por CSP)        */
+/* ================================================================== */
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/archivo-black-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+/* ================================================================== */
 /*  Dashboard — tema escuro                                            */
 /* ================================================================== */
 :root {

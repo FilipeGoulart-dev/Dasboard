@@ -146,7 +146,14 @@ async function main() {
   const { document } = dom.window;
 
   console.log('Relógio flip:');
-  assert(testHtml.includes('family=Archivo+Black'), 'fonte Archivo Black (clássica) no HTML');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'styles.css'), 'utf8');
+  assert(!testHtml.includes('fonts.googleapis.com'), 'sem dependência do Google Fonts no HTML');
+  assert(css.includes("font-family: 'Archivo Black'") && css.includes('@font-face'), '@font-face da Archivo Black no CSS');
+  assert(
+    fs.existsSync(path.join(__dirname, '..', 'public', 'fonts', 'archivo-black-latin-400-normal.woff2')) &&
+      fs.existsSync(path.join(__dirname, '..', 'public', 'fonts', 'inter-latin-wght-normal.woff2')),
+    'arquivos de fonte auto-hospedados em public/fonts'
+  );
   assert(testHtml.includes('flip-sep-last'), 'separador dos segundos marcado p/ ocultar no celular');
   const digits = [...document.querySelectorAll('#flipClock .digit')];
   assert(digits.length === 6, '6 dígitos criados (HH MM SS)');

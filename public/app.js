@@ -933,4 +933,15 @@ document.addEventListener('DOMContentLoaded', () => {
   Weather.init();
   Kanban.init();
   NetworkPanel.init();
+
+  // Diagnóstico: se a fonte do relógio não carregar, avisa (fallback do sistema).
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      const ok = document.fonts.check('800 16px "Archivo Black"');
+      if (!ok) {
+        console.warn('[relógio] Archivo Black não carregou — usando fallback do sistema.');
+        showToast('⚠️ Fonte do relógio não carregou (fallback do sistema)', 4200);
+      }
+    });
+  }
 });

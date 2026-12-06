@@ -42,6 +42,7 @@ Teste de fumaça com jsdom: carrega a página inteira com mocks de rede e valida
 
 - Node.js + Express (API REST + SSE + arquivos estáticos)
 - HTML/CSS/JS puro (sem build)
+- Fontes **auto-hospedadas** (Archivo Black + Inter em `public/fonts` — sem Google Fonts, funciona no preview e offline)
 - Open-Meteo (clima e geocodificação)
 - `qrcode` (QR codes de acesso)
 
