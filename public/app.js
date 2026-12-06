@@ -628,6 +628,9 @@ const Kanban = (() => {
         ? list.map(cardHtml).join('')
         : `<div class="col-empty">${filter ? 'Nada corresponde ao filtro' : 'Solte tarefas aqui'}</div>`;
     }
+
+    // Mantém os marcadores de vencimento do calendário em dia.
+    Calendar.refresh();
   }
 
   async function moveTask(id, status, index) {
@@ -832,6 +835,12 @@ const Kanban = (() => {
     });
   }
 
+  /** Abre o formulário de nova tarefa com a data já preenchida (calendário). */
+  function openNewWithDue(dueDate) {
+    openModal(null, 'todo');
+    $('#fDue').value = dueDate;
+  }
+
   async function init() {
     setupEvents();
     connectStream();
@@ -839,7 +848,82 @@ const Kanban = (() => {
     setInterval(refresh, 30000); // rede de segurança caso o SSE caia
   }
 
-  return { init };
+  return { init, openNewWithDue, getTasks: () => tasks };
+})();
+
+/* ================================================================== */
+/*  Calendário do mês — hoje em tinta invertida, dias com vencimento   */
+/*  marcados e clique no dia para criar tarefa com a data pronta.      */
+/* ================================================================== */
+const Calendar = (() => {
+  const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  let view = null; // qualquer dia do mês visualizado
+
+  function iso(d) {
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
+  function dueDates() {
+    const set = new Set();
+    const tasks = Kanban.getTasks();
+    for (const t of tasks) if (t.dueDate) set.add(t.dueDate);
+    return set;
+  }
+
+  function render() {
+    const grid = document.getElementById('calGrid');
+    if (!grid) return;
+    if (!view) view = new Date();
+
+    const y = view.getFullYear();
+    const m = view.getMonth();
+    const monthLabel = view.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    document.getElementById('calMonth').textContent = monthLabel;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dues = dueDates();
+
+    const first = new Date(y, m, 1);
+    const startDow = first.getDay(); // 0 = domingo
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7; // 35 ou 42
+
+    const cells = DOW.map((d) => `<span class="cal-dow">${d}</span>`);
+    for (let i = 0; i < totalCells; i++) {
+      const date = new Date(y, m, 1 - startDow + i);
+      const other = date.getMonth() !== m;
+      const isToday = date.getTime() === today.getTime();
+      const key = iso(date);
+      const cls = ['cal-day', other ? 'other' : '', isToday ? 'today' : '', dues.has(key) ? 'has-task' : '']
+        .filter(Boolean)
+        .join(' ');
+      cells.push(
+        `<button type="button" class="${cls}" data-date="${key}" title="Criar tarefa em ${key}">${date.getDate()}</button>`
+      );
+    }
+    grid.innerHTML = cells.join('');
+  }
+
+  function init() {
+    view = new Date();
+    document.getElementById('calPrev').addEventListener('click', () => {
+      view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+      render();
+    });
+    document.getElementById('calNext').addEventListener('click', () => {
+      view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+      render();
+    });
+    document.getElementById('calGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cal-day');
+      if (!btn) return;
+      Kanban.openNewWithDue(btn.dataset.date);
+    });
+    render();
+  }
+
+  return { init, refresh: render };
 })();
 
 /* ================================================================== */
@@ -932,6 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
   FlipClock.init();
   Weather.init();
   Kanban.init();
+  Calendar.init();
   NetworkPanel.init();
 
   // Diagnóstico: se a fonte do relógio não carregar, avisa (fallback do sistema).

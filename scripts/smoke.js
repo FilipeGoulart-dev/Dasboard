@@ -194,6 +194,22 @@ async function main() {
   assert(document.querySelectorAll('.col-empty').length === 3, 'estado vazio nas 3 colunas');
   assert(document.querySelector('#syncStatus .sync-label').textContent === 'ao vivo', 'status de sincronização ao vivo');
 
+  console.log('Calendário:');
+  assert(document.querySelectorAll('#calGrid .cal-dow').length === 7, 'cabeçalho da semana (7 dias)');
+  const dayCount = document.querySelectorAll('#calGrid .cal-day').length;
+  assert(dayCount >= 28 && dayCount <= 42, `dias do mês renderizados (${dayCount})`);
+  assert(document.querySelector('#calGrid .cal-day.today') != null, 'dia de hoje destacado');
+  assert((document.querySelector('#calMonth').textContent || '').length > 4, 'mês e ano no cabeçalho');
+  const firstDay = document.querySelector('#calGrid .cal-day:not(.other)');
+  firstDay.click();
+  assert(!document.querySelector('#taskModal').hidden, 'clicar num dia abre o formulário de tarefa');
+  assert(
+    document.querySelector('#fDue').value === firstDay.dataset.date,
+    'data do dia pré-preenchida no formulário'
+  );
+  document.querySelector('#cancelTaskBtn').click();
+  assert(document.querySelector('#taskModal').hidden, 'modal fecha ao cancelar');
+
   console.log('Painel de rede:');
   document.querySelector('#networkBtn').click();
   await sleep(300);

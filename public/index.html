@@ -52,6 +52,7 @@
 
     <!-- ======================== Relógio + Clima atual ======================== -->
     <section class="row primary-row">
+      <div class="stack-col">
       <!-- Relógio flip -->
       <article class="card clock-card">
         <div class="card-head">
@@ -68,7 +69,25 @@
         <div class="clock-date" id="clockDate">&nbsp;</div>
       </article>
 
-      <!-- Clima: agora + previsão simples de 5 dias (tudo em um quadro) -->
+      <!-- Calendário do mês (aproveita o espaço vertical da coluna) -->
+      <article class="card calendar-card">
+        <div class="card-head">
+          <span class="card-title">📅 Calendário</span>
+          <span class="cal-nav">
+            <button class="icon-btn" id="calPrev" type="button" title="Mês anterior">‹</button>
+            <span class="cal-month" id="calMonth"></span>
+            <button class="icon-btn" id="calNext" type="button" title="Próximo mês">›</button>
+          </span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span class="cal-dot"></span>
+          vence tarefa · clique num dia para criar uma tarefa nele
+        </div>
+      </article>
+      </div>
+
+      <!-- Clima: agora + previsão de 5 dias (tudo em um quadro) -->
       <article class="card weather-now" id="weatherNow">
         <div class="card-head">
           <span class="card-title">🌤️ Clima</span>

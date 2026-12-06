@@ -578,6 +578,135 @@ a {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Calendário — folha de impressão na coluna do relógio               */
+/* ------------------------------------------------------------------ */
+.stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.calendar-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-nav .icon-btn {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cal-month {
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: capitalize;
+  min-width: 150px;
+  text-align: center;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  flex: 1;
+  grid-auto-rows: minmax(40px, 1fr);
+}
+
+.cal-dow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  align-self: center;
+}
+
+.cal-day {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
+  min-height: 40px;
+  transition: background 0.12s;
+}
+
+.cal-day:hover {
+  background: rgba(51, 80, 143, 0.12);
+}
+
+.cal-day.other {
+  color: #b5b0a0;
+  background: rgba(33, 33, 30, 0.03);
+}
+
+/* hoje: bloco de tinta invertido (e-ink) */
+.cal-day.today {
+  background: var(--text);
+  color: var(--card);
+  border-color: var(--border);
+  font-weight: 800;
+}
+
+.cal-day.today:hover {
+  background: #33332e;
+}
+
+.cal-day.has-task::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent-2);
+  border: 1px solid var(--border);
+}
+
+.cal-day.today.has-task::after {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cal-legend .cal-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--accent-2);
+  border: 1px solid var(--border);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Clima — agora                                                      */
 /* ------------------------------------------------------------------ */
 .weather-now {
