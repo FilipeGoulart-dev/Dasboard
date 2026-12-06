@@ -1,6 +1,6 @@
 # 📊 Dasboard
 
-Dashboard completo com **relógio estilo flip**, **clima detalhado** e **quadro de tarefas Kanban** sincronizado em tempo real entre dispositivos da mesma rede.
+Dashboard completo com **relógio estilo flip**, **clima detalhado** e **quadro de tarefas Kanban** sincronizado em tempo real entre dispositivos da mesma rede — com tema **e-ink colorido** (papel off-white, tinta preta e cores foscas de impressão).
 
 ## ✨ Recursos
 
