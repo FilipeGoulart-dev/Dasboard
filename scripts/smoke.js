@@ -17,9 +17,13 @@ const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'u
 // (evita também buscar o Google Fonts durante o teste).
 // Função-replacer: evita que `$`/`$$` do app.js sejam interpretados como
 // padrões de substituição da String.replace.
-const testHtml = html.replace('<script src="app.js"></script>', () => `<script>\n${appJs}\n</script>`);
-if (testHtml === html) {
-  console.error('Não encontrei <script src="app.js"> no HTML.');
+const withVersion = html.replaceAll('{{V}}', 'test');
+const testHtml = withVersion.replace(
+  /<script src="app\.js[^"]*"><\/script>/,
+  () => `<script>\n${appJs}\n</script>`
+);
+if (testHtml === withVersion) {
+  console.error('Não encontrei <script src="app.js..."> no HTML.');
   process.exit(1);
 }
 
@@ -147,6 +151,9 @@ async function main() {
 
   console.log('Relógio flip:');
   const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'styles.css'), 'utf8');
+  assert(html.includes('styles.css?v={{V}}'), 'cache-busting no CSS (URL com versão)');
+  assert(html.includes('app.js?v={{V}}'), 'cache-busting no JS (URL com versão)');
+  assert(testHtml.includes('vtest'), 'versão visível no rodapé');
   assert(!testHtml.includes('fonts.googleapis.com'), 'sem dependência do Google Fonts no HTML');
   assert(css.includes("font-family: 'Archivo Black'") && css.includes('@font-face'), '@font-face da Archivo Black no CSS');
   assert(

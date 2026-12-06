@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1020" />
   <title>Dashboard</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white'>D</text></svg>" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v={{V}}" />
 </head>
 <body>
   <!-- ======================== Barra superior ======================== -->
@@ -133,6 +133,7 @@
   <footer class="footer">
     Dados de tempo por <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
     · Tarefas sincronizadas em tempo real entre dispositivos da rede
+    · <span id="versionTag">v{{V}}</span>
   </footer>
 
   <!-- ======================== Modal de tarefa ======================== -->
@@ -205,6 +206,6 @@
 
   <div class="toast-host" id="toastHost"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v={{V}}"></script>
 </body>
 </html>

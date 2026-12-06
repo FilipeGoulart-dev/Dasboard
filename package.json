@@ -1,6 +1,6 @@
 {
   "name": "dasboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dashboard com relógio flip, clima completo e kanban compartilhado na rede local",
   "main": "server.js",
   "scripts": {

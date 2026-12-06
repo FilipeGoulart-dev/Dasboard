@@ -399,7 +399,7 @@ a {
   align-items: center;
   justify-content: center;
   gap: clamp(6px, 0.8vw, 11px);
-  padding: 12px 0 6px;
+  padding: 12px 8px 8px; /* respiro: os cards nunca encostam nas bordas */
   user-select: none;
   -webkit-user-select: none;
   font-family: 'Archivo Black', 'Inter', sans-serif;
@@ -408,6 +408,7 @@ a {
 
 .flip-group {
   display: flex;
+  align-items: center;
   gap: 7px;
   flex-shrink: 0;
 }
@@ -522,7 +523,7 @@ a {
   font-size: clamp(14px, 1.4vw, 16.5px);
   font-weight: 600;
   color: var(--muted);
-  text-transform: capitalize;
+  /* sem capitalize: o JS já escreve "Domingo, 6 de dezembro..." naturalmente */
 }
 
 /* ------------------------------------------------------------------ */

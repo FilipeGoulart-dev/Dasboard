@@ -6,6 +6,10 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
+const pkg = require('./package.json');
+
+/** Versão usada para cache-busting (styles.css?v=1.1.0) — bump ao mudar a UI. */
+const VERSION = pkg.version;
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -242,9 +246,31 @@ app.get('/api/network', async (req, res) => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Arquivos estáticos + erros                                          */
+/* HTML dinâmico (carimbo de versão p/ cache-busting) + estáticos      */
 /* ------------------------------------------------------------------ */
-app.use(express.static(path.join(__dirname, 'public')));
+const INDEX_FILE = path.join(__dirname, 'public', 'index.html');
+
+function renderIndex() {
+  return fs.readFileSync(INDEX_FILE, 'utf8').replaceAll('{{V}}', VERSION);
+}
+
+app.get(['/', '/index.html'], (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.type('html').send(renderIndex());
+});
+
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store');
+      } else {
+        // Revalida sempre (ETag); o index.html já referencia ?v=<versão>.
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      }
+    },
+  })
+);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Não encontrado.' });
