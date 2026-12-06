@@ -194,15 +194,6 @@ const Weather = (() => {
     return WMO[code] || { desc: 'Tempo indefinido', icon: '🌡️' };
   }
 
-  function uvLabel(uv) {
-    if (uv == null) return { txt: '—', cls: '' };
-    if (uv < 3) return { txt: 'Baixo', cls: 'uv-low' };
-    if (uv < 6) return { txt: 'Moderado', cls: 'uv-mid' };
-    if (uv < 8) return { txt: 'Alto', cls: 'uv-mid' };
-    if (uv < 11) return { txt: 'Muito alto', cls: 'uv-high' };
-    return { txt: 'Extremo', cls: 'uv-high' };
-  }
-
   function windDir(deg) {
     if (deg == null) return '—';
     return DIRS[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
@@ -272,28 +263,23 @@ const Weather = (() => {
     if (!loc) return;
 
     $('#weatherNowBody').innerHTML = '<div class="skeleton"><span class="spin">⏳</span> Carregando clima…</div>';
-    $('#weatherDetails').innerHTML = '<div class="skeleton">…</div>';
-    $('#hourlyStrip').innerHTML = '<div class="skeleton">…</div>';
-    $('#dailyList').innerHTML = '<div class="skeleton">…</div>';
+    $('#fiveDay').innerHTML = '<div class="skeleton">…</div>';
 
     try {
       const params = new URLSearchParams({
         latitude: String(loc.lat),
         longitude: String(loc.lon),
         current:
-          'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,' +
-          'weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-        hourly: 'temperature_2m,weather_code,precipitation_probability,visibility,uv_index',
-        daily:
-          'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,' +
-          'precipitation_probability_max,wind_speed_10m_max,uv_index_max',
+          'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,' +
+          'weather_code,wind_speed_10m,wind_direction_10m',
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min',
         timezone: 'auto',
-        forecast_days: '7',
+        forecast_days: '5',
       });
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (!data.current || !data.hourly || !data.daily) throw new Error('resposta incompleta');
+      if (!data.current || !data.daily) throw new Error('resposta incompleta');
 
       state.data = data;
       renderAll(data);
@@ -308,23 +294,13 @@ const Weather = (() => {
           <button class="btn ghost" id="retryWx" style="margin-top:10px">Tentar novamente</button>
         </div>`;
       $('#retryWx')?.addEventListener('click', load);
-      $('#weatherDetails').innerHTML = '<div class="skeleton">—</div>';
-      $('#hourlyStrip').innerHTML = '<div class="skeleton">—</div>';
-      $('#dailyList').innerHTML = '<div class="skeleton">—</div>';
+      $('#fiveDay').innerHTML = '<div class="skeleton">—</div>';
     }
-  }
-
-  function hourIndexFor(data) {
-    const hourKey = String(data.current.time).slice(0, 13); // YYYY-MM-DDTHH
-    const idx = data.hourly.time.findIndex((t) => t.startsWith(hourKey));
-    return idx >= 0 ? idx : 0;
   }
 
   function renderAll(data) {
     renderNow(data);
-    renderDetails(data);
-    renderHourly(data);
-    renderDaily(data);
+    renderFive(data);
   }
 
   function renderNow(data) {
@@ -353,115 +329,26 @@ const Weather = (() => {
       </div>`;
   }
 
-  function renderDetails(data) {
-    const c = data.current;
-    const i = hourIndexFor(data);
-    const uv = data.hourly.uv_index?.[i];
-    const vis = data.hourly.visibility?.[i];
-    const uvL = uvLabel(uv);
-
-    const tiles = [
-      { label: 'Sensação', value: `${Math.round(c.apparent_temperature)}°C`, sub: 'temperatura real' },
-      { label: 'Umidade', value: `${Math.round(c.relative_humidity_2m)}%`, sub: 'do ar' },
-      {
-        label: 'Vento',
-        value: `${Math.round(c.wind_speed_10m)} km/h`,
-        sub: `${windDir(c.wind_direction_10m)} · rajadas ${Math.round(c.wind_gusts_10m ?? c.wind_speed_10m)} km/h`,
-      },
-      { label: 'Chuva', value: `${(c.precipitation ?? 0).toFixed(1)} mm`, sub: 'última hora' },
-      {
-        label: 'Índice UV',
-        value: uv != null ? uv.toFixed(1) : '—',
-        sub: uvL.txt,
-        cls: uvL.cls,
-      },
-      {
-        label: 'Visibilidade',
-        value: vis != null ? `${(vis / 1000).toFixed(1)} km` : '—',
-        sub: 'horizontal',
-      },
-      { label: 'Pressão', value: `${Math.round(c.pressure_msl)} hPa`, sub: 'nível do mar' },
-      { label: 'Nuvens', value: `${Math.round(c.cloud_cover)}%`, sub: 'cobertura' },
-    ];
-
-    $('#weatherDetails').innerHTML = tiles
-      .map(
-        (t) => `
-      <div class="detail-tile">
-        <span class="d-label">${t.label}</span>
-        <span class="d-value ${t.cls || ''}">${t.value}</span>
-        <span class="d-sub">${t.sub}</span>
-      </div>`
-      )
-      .join('');
-
-    // Linha do sol
-    const sunrise = data.daily.sunrise?.[0];
-    const sunset = data.daily.sunset?.[0];
-    if (sunrise && sunset) {
-      const sr = new Date(sunrise);
-      const ss = new Date(sunset);
-      const now = new Date();
-      const pct =
-        now <= sr ? 0 : now >= ss ? 100 : ((now - sr) / (ss - sr)) * 100;
-      $('#sunLine').hidden = false;
-      $('#sunriseTxt').textContent = `🌅 ${pad2(sr.getHours())}:${pad2(sr.getMinutes())}`;
-      $('#sunsetTxt').textContent = `🌇 ${pad2(ss.getHours())}:${pad2(ss.getMinutes())}`;
-      $('#sunProgress').style.width = `${pct}%`;
-      $('#sunDot').style.left = `${pct}%`;
-      $('#sunDot').textContent = now >= sr && now <= ss ? '☀️' : '🌙';
-    } else {
-      $('#sunLine').hidden = true;
-    }
-  }
-
-  function renderHourly(data) {
-    const start = hourIndexFor(data);
-    const cells = [];
-    for (let k = 0; k < 24 && start + k < data.hourly.time.length; k++) {
-      const idx = start + k;
-      const t = data.hourly.time[idx];
-      const info = wmo(data.hourly.weather_code[idx]);
-      const temp = Math.round(data.hourly.temperature_2m[idx]);
-      const pop = data.hourly.precipitation_probability?.[idx];
-      const label = k === 0 ? 'Agora' : `${pad2(Number(t.slice(11, 13)))}h`;
-      cells.push(`
-        <div class="hour-cell ${k === 0 ? 'now' : ''}">
-          <span class="h-time">${label}</span>
-          <span class="h-icon">${info.icon}</span>
-          <span class="h-temp">${temp}°</span>
-          <span class="h-pop">${pop != null && pop > 0 ? `💧${pop}%` : ''}</span>
-        </div>`);
-    }
-    $('#hourlyStrip').innerHTML = cells.join('');
-  }
-
-  function renderDaily(data) {
+  // Previsão simples de 5 dias (mesmo quadro do clima atual)
+  function renderFive(data) {
     const d = data.daily;
-    const min = Math.min(...d.temperature_2m_min);
-    const max = Math.max(...d.temperature_2m_max);
-    const span = Math.max(1, max - min);
-
-    const rows = d.time.map((date, i) => {
+    const rows = d.time.slice(0, 5).map((date, i) => {
       const dt = new Date(`${date}T12:00:00`);
       const name = dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
       const info = wmo(d.weather_code[i]);
       const tMin = Math.round(d.temperature_2m_min[i]);
       const tMax = Math.round(d.temperature_2m_max[i]);
-      const left = ((tMin - min) / span) * 100;
-      const width = ((tMax - tMin) / span) * 100;
-      const pop = d.precipitation_probability_max?.[i];
       return `
-        <div class="day-row">
-          <span class="d-name">${name}</span>
-          <span class="d-ico">${info.icon}</span>
-          <span class="d-min">${tMin}°</span>
-          <div class="range"><div class="range-fill" style="left:${left}%;width:${Math.max(width, 6)}%"></div></div>
-          <span class="d-max">${tMax}°</span>
-          <span class="d-pop">${pop != null && pop > 0 ? `${pop}%` : '—'}</span>
+        <div class="fd-row">
+          <span class="fd-day">${name}</span>
+          <span class="fd-ico" title="${info.desc}">${info.icon}</span>
+          <span class="fd-temps">
+            <span class="fd-min">${tMin}°</span>
+            <span class="fd-max">${tMax}°</span>
+          </span>
         </div>`;
     });
-    $('#dailyList').innerHTML = rows.join('');
+    $('#fiveDay').innerHTML = rows.join('');
   }
 
   /* ---------- interações ---------- */

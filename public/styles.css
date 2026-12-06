@@ -203,11 +203,7 @@ a {
 }
 
 .primary-row {
-  grid-template-columns: minmax(340px, 1.25fr) minmax(260px, 1fr) minmax(300px, 1.1fr);
-}
-
-.forecast-row {
-  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(360px, 1.15fr) minmax(340px, 1fr);
 }
 
 .card {
@@ -616,213 +612,71 @@ a {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Clima — detalhes                                                   */
+/*  Clima — agora + previsão de 5 dias (mesmo quadro)                  */
 /* ------------------------------------------------------------------ */
-.details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+.five-day {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
-.detail-tile {
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 9px 11px;
+.fd-head {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.fd-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
+  gap: 2px;
 }
 
-.detail-tile .d-label {
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.detail-tile .d-value {
-  font-size: 15.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.detail-tile .d-sub {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.uv-low { color: var(--green); }
-.uv-mid { color: var(--amber); }
-.uv-high { color: var(--red); }
-
-.sun-line {
-  display: flex;
+.fd-row {
+  display: grid;
+  grid-template-columns: 50px 34px 1fr;
   align-items: center;
   gap: 10px;
-  margin-top: 12px;
-  font-size: 12.5px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.sun-track {
-  position: relative;
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.25), rgba(34, 211, 238, 0.35), rgba(99, 102, 241, 0.3));
-}
-
-.sun-progress {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--amber), var(--accent-2));
-}
-
-.sun-dot {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  transform: translate(-50%, -50%);
-  font-size: 14px;
-  transition: left 0.6s ease;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Clima — faixa horária                                              */
-/* ------------------------------------------------------------------ */
-.hourly-strip {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scroll-snap-type: x mandatory;
-}
-
-.hourly-strip::-webkit-scrollbar {
-  height: 8px;
-}
-
-.hourly-strip::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 99px;
-}
-
-.hour-cell {
-  flex: 0 0 auto;
-  width: 74px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 6px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid var(--border);
-  scroll-snap-align: start;
-}
-
-.hour-cell.now {
-  background: rgba(99, 102, 241, 0.22);
-  border-color: rgba(99, 102, 241, 0.55);
-}
-
-.hour-cell .h-time {
-  font-size: 11.5px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.hour-cell .h-icon {
-  font-size: 22px;
-}
-
-.hour-cell .h-temp {
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.hour-cell .h-pop {
-  font-size: 11px;
-  color: #7dd3fc;
-  min-height: 14px;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Clima — previsão 7 dias                                            */
-/* ------------------------------------------------------------------ */
-.daily-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.day-row {
-  display: grid;
-  grid-template-columns: 46px 30px 44px minmax(70px, 1fr) 44px 46px;
-  align-items: center;
-  gap: 8px;
   padding: 7px 8px;
-  border-radius: 11px;
+  border-radius: 10px;
   transition: background 0.15s;
 }
 
-.day-row:hover {
+.fd-row:hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
-.day-row .d-name {
-  font-size: 13px;
+.fd-row .fd-day {
+  font-size: 13.5px;
   font-weight: 700;
   text-transform: capitalize;
 }
 
-.day-row .d-ico {
-  font-size: 19px;
+.fd-row .fd-ico {
+  font-size: 20px;
   text-align: center;
 }
 
-.day-row .d-pop {
-  font-size: 11.5px;
-  color: #7dd3fc;
-  text-align: right;
-}
-
-.day-row .d-min,
-.day-row .d-max {
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
+.fd-row .fd-temps {
+  justify-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
   font-variant-numeric: tabular-nums;
 }
 
-.day-row .d-min {
+.fd-row .fd-min {
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--muted);
 }
 
-.range {
-  position: relative;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  overflow: hidden;
-}
-
-.range-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+.fd-row .fd-max {
+  font-size: 15.5px;
+  font-weight: 800;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1313,19 +1167,8 @@ a {
 /* ------------------------------------------------------------------ */
 /*  Responsivo                                                         */
 /* ------------------------------------------------------------------ */
-@media (max-width: 1180px) {
-  .primary-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .clock-card {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 940px) {
-  .primary-row,
-  .forecast-row {
+  .primary-row {
     grid-template-columns: 1fr;
   }
 
@@ -1359,11 +1202,6 @@ a {
 
   .form-row {
     grid-template-columns: 1fr;
-  }
-
-  .day-row {
-    grid-template-columns: 42px 26px 40px minmax(56px, 1fr) 40px 42px;
-    gap: 6px;
   }
 
   .net-item {

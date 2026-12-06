@@ -71,52 +71,20 @@
         <div class="clock-date" id="clockDate">&nbsp;</div>
       </article>
 
-      <!-- Clima agora -->
+      <!-- Clima: agora + previsão simples de 5 dias (tudo em um quadro) -->
       <article class="card weather-now" id="weatherNow">
         <div class="card-head">
-          <span class="card-title">🌤️ Agora</span>
+          <span class="card-title">🌤️ Clima</span>
           <button class="icon-btn" id="refreshWeather" type="button" title="Atualizar clima">⟳</button>
         </div>
         <div class="weather-now-body" id="weatherNowBody">
           <div class="skeleton"><span class="spin">⏳</span> Carregando clima…</div>
         </div>
-      </article>
-
-      <!-- Detalhes do clima -->
-      <article class="card weather-details">
-        <div class="card-head">
-          <span class="card-title">🧾 Detalhes</span>
-        </div>
-        <div class="details-grid" id="weatherDetails">
-          <div class="skeleton">…</div>
-        </div>
-        <div class="sun-line" id="sunLine" hidden>
-          <span id="sunriseTxt">🌅 --:--</span>
-          <div class="sun-track"><div class="sun-progress" id="sunProgress"></div><span class="sun-dot" id="sunDot">☀️</span></div>
-          <span id="sunsetTxt">🌇 --:--</span>
-        </div>
-      </article>
-    </section>
-
-    <!-- ======================== Previsão ======================== -->
-    <section class="row forecast-row">
-      <article class="card hourly-card">
-        <div class="card-head">
-          <span class="card-title">🕐 Próximas horas</span>
-          <span class="card-badge">24 h</span>
-        </div>
-        <div class="hourly-strip" id="hourlyStrip">
-          <div class="skeleton">…</div>
-        </div>
-      </article>
-
-      <article class="card daily-card">
-        <div class="card-head">
-          <span class="card-title">📅 Próximos dias</span>
-          <span class="card-badge">7 dias</span>
-        </div>
-        <div class="daily-list" id="dailyList">
-          <div class="skeleton">…</div>
+        <div class="five-day">
+          <div class="fd-head">Próximos 5 dias</div>
+          <div class="fd-list" id="fiveDay">
+            <div class="skeleton">…</div>
+          </div>
         </div>
       </article>
     </section>

@@ -5,10 +5,9 @@ Dashboard completo com **relógio estilo flip**, **clima detalhado** e **quadro 
 ## ✨ Recursos
 
 - **🕐 Relógio flip** — animação clássica de painel dividido, com horas, minutos, segundos, data por extenso e fuso horário.
-- **🌤️ Clima completo** (via [Open-Meteo](https://open-meteo.com/) — grátis, sem chave de API):
-  - temperatura atual, sensação, umidade, vento com direção e rajadas, chuva, UV, pressão, nuvens e visibilidade;
-  - linha do sol (nascer/pôr) com progresso do dia;
-  - previsão por **24 horas** e **7 dias** com barras de temperatura;
+- **🌤️ Clima em um só quadro** (via [Open-Meteo](https://open-meteo.com/) — grátis, sem chave de API):
+  - **Agora**: temperatura, sensação, condição, umidade, vento e chuva;
+  - **previsão simples de 5 dias** logo abaixo (dia, ícone, mín/máx);
   - busca de cidade, botão de **minha localização** e atualização automática a cada 10 min.
 - **📋 Kanban de tarefas** — colunas *A Fazer*, *Em Andamento* e *Concluído*:
   - criar, editar, excluir, **arrastar e soltar** (desktop) ou mover com botões ◀ ▶ (celular);

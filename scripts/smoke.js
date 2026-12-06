@@ -24,27 +24,6 @@ if (testHtml === html) {
 }
 
 /* ---------------- mocks de API ---------------- */
-function makeHours() {
-  const times = [];
-  const temps = [];
-  const codes = [];
-  const pops = [];
-  const vis = [];
-  const uv = [];
-  for (let i = 0; i < 48; i++) {
-    const h = 16 + i;
-    const day = 6 + Math.floor(h / 24);
-    const hour = h % 24;
-    times.push(`2026-12-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00`);
-    temps.push(20 + Math.round(Math.sin(i / 3) * 6));
-    codes.push(i % 5 === 0 ? 61 : 1);
-    pops.push(i % 4 === 0 ? 45 : 5);
-    vis.push(20000);
-    uv.push(7.2);
-  }
-  return { time: times, temperature_2m: temps, weather_code: codes, precipitation_probability: pops, visibility: vis, uv_index: uv };
-}
-
 function makeDays() {
   const days = { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], sunrise: [], sunset: [], precipitation_sum: [], precipitation_probability_max: [], wind_speed_10m_max: [], uv_index_max: [] };
   for (let i = 0; i < 7; i++) {
@@ -77,9 +56,7 @@ const FORECAST = {
     pressure_msl: 1014,
     wind_speed_10m: 8.3,
     wind_direction_10m: 120,
-    wind_gusts_10m: 14.2,
   },
-  hourly: makeHours(),
   daily: makeDays(),
 };
 
@@ -153,14 +130,14 @@ setTimeout(() => {
   assert(document.querySelector('#clockDate').textContent.length > 10, 'data por extenso presente');
   assert(document.querySelector('#clockTz').textContent.length > 0, 'fuso horário presente');
 
-  console.log('Clima:');
+  console.log('Clima (quadro único):');
   const nowBody = document.querySelector('#weatherNowBody').innerHTML;
   assert(nowBody.includes('°C'), 'temperatura atual renderizada');
   assert(nowBody.includes('umidade'), 'chips de umidade/vento/chuva');
-  assert(document.querySelectorAll('#weatherDetails .detail-tile').length === 8, '8 detalhes do clima');
-  assert(document.querySelectorAll('#hourlyStrip .hour-cell').length === 24, '24 células horárias');
-  assert(document.querySelectorAll('#dailyList .day-row').length === 7, '7 dias de previsão');
-  assert(document.querySelector('#sunLine').hidden === false, 'linha do sol visível');
+  assert(!document.querySelector('#weatherDetails'), 'quadro de detalhes removido');
+  assert(!document.querySelector('#hourlyStrip'), 'faixa horária removida');
+  assert(document.querySelectorAll('#fiveDay .fd-row').length === 5, 'previsão simples de 5 dias no mesmo quadro');
+  assert(document.querySelector('#fiveDay .fd-max') != null, 'temperaturas mínima/máxima presentes');
   assert(document.querySelector('#locationName').textContent.includes('Itatiaiuçu'), 'localização padrão resolvida');
   assert(document.querySelector('#weatherNow').classList.contains('day'), 'classe dia aplicada');
 
