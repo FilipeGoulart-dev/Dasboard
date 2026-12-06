@@ -146,6 +146,8 @@ async function main() {
   const { document } = dom.window;
 
   console.log('Relógio flip:');
+  assert(testHtml.includes('family=Archivo+Black'), 'fonte Archivo Black (clássica) no HTML');
+  assert(testHtml.includes('flip-sep-last'), 'separador dos segundos marcado p/ ocultar no celular');
   const digits = [...document.querySelectorAll('#flipClock .digit')];
   assert(digits.length === 6, '6 dígitos criados (HH MM SS)');
   assert(digits.every((d) => /^\d$/.test(d.dataset.value)), 'todos os dígitos com valor numérico');
